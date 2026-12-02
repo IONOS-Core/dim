@@ -9,7 +9,7 @@ import struct
 
 import flask.json as json
 from flask import current_app as app, g
-from sqlalchemy import Column, ForeignKey, BigInteger, Integer, String, Boolean, TIMESTAMP, UniqueConstraint, func, desc, Text, Enum
+from sqlalchemy import Column, ForeignKey, BigInteger, Integer, String, Boolean, TIMESTAMP, UniqueConstraint, Index, func, desc, Text, Enum
 from sqlalchemy.orm import relationship, validates, backref
 
 from dim import db
@@ -632,6 +632,9 @@ class ZoneGroup(db.Model, TrackChanges):
 
 class OutputUpdate(db.Model):
     __tablename__ = 'outputupdate'
+    __table_args__ = (
+        Index('ix_output_id_transaction', 'output_id', 'transaction'),
+    )
 
     CREATE_RR = 'create_rr'
     DELETE_RR = 'delete_rr'
