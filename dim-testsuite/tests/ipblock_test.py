@@ -49,6 +49,19 @@ class IpblockTest(RPCTest):
         with raises(AlreadyExistsError):
             self.r.ipblock_create('12.0.0.0/16')
 
+    def test_create_v4_and_v6_default_route(self):
+        # 0.0.0.0/0 and ::/0 both have address 0 and prefix 0. Only the ip
+        # version tells them apart, so both must fit in one layer3domain.
+        self.r.ipblock_create('0.0.0.0/0', status='Container')
+        self.r.ipblock_create('::/0', status='Container')
+        assert get_ipblock('0.0.0.0/0').ip == IP('0.0.0.0/0')
+        assert get_ipblock('::/0').ip == IP('::/0')
+        assert get_ipblock('::/0').parent is None
+        with raises(AlreadyExistsError):
+            self.r.ipblock_create('::/0', status='Container')
+        with raises(AlreadyExistsError):
+            self.r.ipblock_create('0.0.0.0/0', status='Container')
+
     def test_create_errors(self):
         with raises(InvalidIPError):
             self.r.ipblock_create('12.0.0.1/24')
