@@ -36,7 +36,7 @@ test-pdns-output:  ## Run pdns-output Java test suite (requires active testbed)
 
 test-ndcli:  ## Run ndcli CLI unit tests
 	@echo "==> Running ndcli CLI unit tests..."
-	@PYTHONPATH="dimclient:ndcli:$${PYTHONPATH:-}" $(PYTHON) -m pytest ndcli/tests/cliparse_test.py
+	@PYTHONPATH="dimclient:ndcli:$${PYTHONPATH:-}" $(PYTHON) -m pytest ndcli/tests/cliparse_test.py ndcli/tests/zoneattrs_test.py
 
 test-e2e:  ## Run E2E CLI scenario tests (t/*.t) in container (optional: TESTS="name.t")
 	@if docker ps --filter "name=dim-testsuite" --format '{{.Names}}' | grep -q 'dim-testsuite'; then \

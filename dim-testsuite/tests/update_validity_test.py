@@ -103,6 +103,15 @@ class UpdateValidityTest(RPCTest):
         begin = self.valid_begin('custom.de')
         assert now - datetime.timedelta(seconds=7260) <= begin <= now - datetime.timedelta(seconds=7140)
 
+    def test_validity_skew_below_one_hour_returns_warning(self):
+        # the warning must reach the client, so zone_set_attrs returns it
+        self.r.zone_create('shortskew.de')
+        result = self.r.zone_set_attrs('shortskew.de', {'dnssec_validity_skew': 1800})
+        assert result['messages'] == [
+            (30, 'Setting dnssec_validity_skew to less than 3600 seconds (1 hour) is not recommended (see RFC 6781)')]
+        result = self.r.zone_set_attrs('shortskew.de', {'dnssec_validity_skew': 7200})
+        assert result['messages'] == []
+
     def test_dryrun_does_not_commit_changes(self):
         self.sign('dry.de')
         self.age('dry.de', 8)
