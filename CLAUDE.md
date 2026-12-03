@@ -86,7 +86,7 @@ make help           # Show available commands with descriptions
 make check          # Run syntax validation and fast unit test suites (DIM + ndcli)
 make lint           # Check Python and shell script syntax
 make test-dim       # Run DIM middleware pytest suite in container (optional: PYTESTS="expression")
-make test-ndcli     # Run ndcli CLI unit tests (cliparse_test.py)
+make test-ndcli     # Run ndcli CLI unit tests (cliparse_test.py, zoneimport_test.py)
 make test-pdns-output # Run pdns-output Java test suite
 make test-e2e       # Run E2E CLI scenario tests (t/*.t) & e2e/*.sh in container
 make test-all       # Run all test suites across all components
