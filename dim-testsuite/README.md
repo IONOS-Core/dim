@@ -58,7 +58,7 @@ make restart-output # Fast-reload dim-output container with incremental Java bui
 make docs           # Build Sphinx HTML documentation inside container
 make docs-serve     # Build and serve HTML docs on http://localhost:8080
 make test-dim       # Run DIM middleware pytest suite in container (optional: PYTESTS="expression")
-make test-ndcli     # Run ndcli CLI unit tests (cliparse_test.py)
+make test-ndcli     # Run ndcli CLI unit tests (cliparse_test.py, zoneimport_test.py)
 make test-pdns-output # Run pdns-output Java test suite
 make test-e2e       # Run E2E CLI scenario tests (t/*.t) & e2e/*.sh in container
 make test-all       # Run all test suites across all components
