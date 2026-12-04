@@ -4,6 +4,8 @@ unreleased
 * add support for DNAME resource records (create, delete, modify, show, and zone import)
 * add tree view and filtering rendering mode to `list containers` command (`-T`/`--tree`, `-p`/`--pattern`, `-c`/`--case-sensitive`, `--no-color`)
 * document ALIAS records in ndcli man-page
+* fix "dnssec enable ... nsec3 N salted" on Python 3 by decoding generated salt bytes to string
+* fix "import zone" for wildcard A and AAAA records: import them without a PTR record and log a warning instead of an error
 
 5.0.4
 -----

@@ -115,6 +115,14 @@ def get_parsed_records(parsed_zone, default_ttl=None):
     return records
 
 
+def is_wildcard_address_record(args):
+    '''
+    True for an A or AAAA record with a wildcard owner name (RFC 4592:
+    the leftmost label is "*").
+    '''
+    return args['type'] in ('A', 'AAAA') and args['name'].startswith('*.')
+
+
 def target_from_fields(kwargs):
     target_fields = ('ptrdname', 'cname', 'exchange', 'nsdname', 'target', 'txtdname')
     tf = list(set(target_fields) & set(kwargs.keys()))
@@ -181,6 +189,11 @@ def import_zone(server, content, zone_name=None, view=None, revzone=False):
             args.update(parsed_record.args)
             if args['type'] == 'PTR':
                 args['create_revzone'] = True
+            if not revzone and is_wildcard_address_record(args):
+                # a PTR cannot point to a wildcard name, import it like
+                # "ndcli create rr ... --only-forward" does
+                args['create_linked'] = False
+                logging.warning('Not creating PTR for wildcard record %s' % parsed_record.src)
             msg(server.rr_create(**args))
         except Exception as e:
             logging.debug('Error importing %s' % parsed_record.src, exc_info=True)
