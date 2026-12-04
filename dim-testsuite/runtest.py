@@ -171,6 +171,7 @@ def process_command(actual_output, expected_output, out, sort_before=False):
     if sort_before:
         actual_output.sort()
         expected_output.sort()
+    # output and expectation are bytes, like the rest of the file handling here
     for actual, expected in zip_longest(actual_output, expected_output, fillvalue=b''):
         expected = expected.strip(b'\n')
         if expected.endswith(b' re'):
