@@ -2767,6 +2767,9 @@ delegation).''')
     def import_zone(self, args):
         '''
         Imports BIND zonefile data from stdin.
+
+        Wildcard A and AAAA records are imported without a PTR record
+        (like "create rr ... --only-forward"), with a warning.
         '''
         content = sys.stdin.read()
         zoneimport.import_zone(self.client, content, zone_name=args.zonename, view=args.view)

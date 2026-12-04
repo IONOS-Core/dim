@@ -6,6 +6,7 @@ unreleased
 * document ALIAS records in ndcli man-page
 * fix "dnssec enable ... nsec3 N salted" on Python 3 by decoding generated salt bytes to string
 * "modify zone set attrs" prints the messages of the server (for example the warning for a dnssec_validity_skew below 3600 seconds)
+* fix "import zone" for wildcard A and AAAA records: import them without a PTR record and log a warning instead of an error
 
 5.0.4
 -----
