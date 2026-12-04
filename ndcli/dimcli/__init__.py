@@ -2177,7 +2177,10 @@ delegation).''')
             if args.get('view', None):
                 raise Exception('Views cannot have attributes')
             else:
-                self.client.zone_set_attrs(zonename, _parse_attributes(args.attributes), **options)
+                result = self.client.zone_set_attrs(zonename, _parse_attributes(args.attributes), **options)
+                # older servers return nothing
+                if result:
+                    _print_messages(result)
         if args.fields:
             options.set_if(view=args.get('view', None))
             self.client.zone_set_soa_attrs(zonename, _get_soa_attributes(args), **options)
