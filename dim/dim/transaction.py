@@ -71,7 +71,11 @@ def get_lock_for_transaction(lock_name, timeout):
 def retryable_transaction(f):
     """Retry a function when deadlocky exceptions are raised"""
     attempts = 3
-    lock_messages_error = ['Deadlock found', 'Lock wait timeout exceeded']
+    lock_messages_error = [
+        "deadlock found",
+        "lock wait timeout exceeded",
+        "try restarting transaction",
+    ]
 
     @wraps(f)
     def wrapped(*args, **kwargs):
@@ -82,9 +86,16 @@ def retryable_transaction(f):
             try:
                 return f(*args, **kwargs)
             except OperationalError as e:
-                if i == (attempts - 1) or all(msg not in e.message for msg in lock_messages_error):
+                error_msg = str(e).lower()
+                if i == (attempts - 1) or all(
+                    msg not in error_msg for msg in lock_messages_error
+                ):
+                    Messages.restore()
                     raise
                 logging.info('Error processing transaction: %s. Retrying', e)
+            except Exception:
+                Messages.restore()
+                raise
     return wrapped
 
 
@@ -139,6 +150,17 @@ def transaction_delayed_lock(f):
     return retryable_transaction(_transaction_delayed_lock(f))
 
 
+def _ignore_dryrun(f):
+    '''A read-only call has nothing to roll back, so dryrun does not apply to it.
+
+    ndcli -n sends dryrun with every call, read-only ones included.'''
+    @wraps(f)
+    def wrapper(*args, **kwargs):
+        kwargs.pop('dryrun', None)
+        return f(*args, **kwargs)
+    return wrapper
+
+
 class TransactionProxy(object):
     def __init__(self, obj):
         self.obj = obj
@@ -148,7 +170,7 @@ class TransactionProxy(object):
             func = getattr(self.obj, name)
             if callable(func):
                 if getattr(func, 'readonly', False):
-                    return user_session(self.obj.username, self.obj.tool, self.obj.ip)(time_function(func))
+                    return user_session(self.obj.username, self.obj.tool, self.obj.ip)(time_function(_ignore_dryrun(func)))
                 elif getattr(func, 'delayed_lock', False):
                     return user_session(self.obj.username, self.obj.tool, self.obj.ip)(
                         time_function(transaction_delayed_lock(func)))

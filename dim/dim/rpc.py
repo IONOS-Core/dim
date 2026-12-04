@@ -431,7 +431,7 @@ class RPC(object):
                 return parents[0].layer3domain
 
         layer3domain = _get_layer3domain_arg(layer3domain, options,
-                                            guess_function=find_parent if status == 'Container' and parse_ip(block_str).prefix !=0  else None)
+                                             guess_function=find_parent if status == 'Container' else None)
         ip = check_ip(parse_ip(block_str), layer3domain, options)
         ipblock = Ipblock.query_ip(ip, layer3domain).first()
         pool = self._can_change_ip(ipblock or ip, layer3domain=layer3domain)
@@ -1893,6 +1893,7 @@ class RPC(object):
         zone = get_zone(zone, profile)
         self.user.can_manage_zone(zone)
         zone.set_attrs(attributes)
+        return {'messages': Messages.get()}
 
     @updating
     def zone_delete_attrs(self, zone, attribute_names, profile=False):
@@ -2206,7 +2207,7 @@ class RPC(object):
     @updating
     def rr_create_from_pool(self, name, pool, ttl=None, comment=None, full=False, attributes=None, views=None):
         pool = get_pool(pool)
-        ipblock = self._ip_mark(allocate_ip(pool), attributes=attributes, pool=pool)
+        ipblock = self._ip_mark(allocate_ip(pool), layer3domain=pool.layer3domain, attributes=attributes, pool=pool)
         if ipblock:
             type = 'A'
             if ipblock.version == 6:
@@ -3421,6 +3422,8 @@ class RPC(object):
         if 'type' in kwargs:
             self._check_rr_parameters(kwargs, creating=False)
             self._parse_ip_from_rr_parameters(kwargs, zone=None, creating=False)
+            # layer3domain was only needed to find the ipblock, it is not part of the rr value
+            kwargs.pop('layer3domain', None)
             if kwargs['type'] == 'PTR' and 'ip' in kwargs:
                 kwargs['name'] = dim.dns.get_ptr_name(kwargs['ip'])
                 del kwargs['ip']
@@ -4203,15 +4206,14 @@ def _find_ipblock(ipblock, layer3domain, status=None):
         return block
     status_str = ' or '.join(status)
     # Try ancestors
-    if ip.prefix != 0:
-        parents = Ipblock._ancestors_noparent_query(ip, layer3domain)
-        if status:
-            parents = parents.join(IpblockStatus).filter(IpblockStatus.name.in_(status))
-        parents = parents.all()
-        if parents:
-            Messages.warn('%s rounded to %s because no ipblock exists at %s with status %s'
-                        % (ip, parents[0].ip, ip, status_str))
-            return parents[0]
+    parents = Ipblock._ancestors_noparent_query(ip, layer3domain)
+    if status:
+        parents = parents.join(IpblockStatus).filter(IpblockStatus.name.in_(status))
+    parents = parents.all()
+    if parents:
+        Messages.warn('%s rounded to %s because no ipblock exists at %s with status %s'
+                      % (ip, parents[0].ip, ip, status_str))
+        return parents[0]
     # Try descendants
     descendants = Ipblock.query.filter(inside(Ipblock.address, ip),
                                        Ipblock.version == ip.version,

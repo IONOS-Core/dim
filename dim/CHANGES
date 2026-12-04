@@ -4,6 +4,17 @@ unreleased
 
 5.1.0rc1
 --------
+* fix `create rr ... from POOL` rejecting an address that is only in use in another layer3domain (ITOUDP-8009)
+* read-only calls ignore `dryrun`, so `ndcli -n` no longer fails with "unexpected keyword argument 'dryrun'" (ITOUDP-6303)
+* zone_set_attrs returns its messages, so the warning for a dnssec_validity_skew below 3600 seconds reaches the client
+* accept `layer3domain` in rr_get_attrs / rr_set_attrs / rr_set_comment for A, AAAA and PTR records (ITOUDP-8041)
+* add ip version to the ipblock uniqueness key so 0.0.0.0/0 and ::/0 can coexist in one layer3domain (schema version 15, see sql/migrate_14_to_15.sql)
+* fix retryable_transaction crashing with AttributeError on OperationalError in Python 3
+* add composite index (output_id, transaction) to outputupdate table to eliminate deadlocks during concurrent output synchronization (schema version 14)
+* add optional zone argument and --force option to manage_dim update-validity for targeted and forced signature renewals
+* backdate DNSSEC signature inception by 1 hour (RFC 6781) and introduce configurable dnssec_validity_skew zone attribute
+* add --verbose and --dry-run options to manage_dim update-validity and improve queue status output
+* fix update-validity not publishing the renewed signature validity of NSEC (non-NSEC3) zones to the outputs, which let their RRSIGs expire
 * added ldap pseudo user sync to manage_dim (introduces is_pseudo column, LDAP_PSEUDO_USER_BASE, LDAP_BIND_DN, and LDAP_BIND_PASSWORD configurations)
 * added automated database schema mismatch verification check on application startup
 * also bumped ndcli to 5.1.0rc1
