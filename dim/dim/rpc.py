@@ -1893,6 +1893,7 @@ class RPC(object):
         zone = get_zone(zone, profile)
         self.user.can_manage_zone(zone)
         zone.set_attrs(attributes)
+        return {'messages': Messages.get()}
 
     @updating
     def zone_delete_attrs(self, zone, attribute_names, profile=False):
