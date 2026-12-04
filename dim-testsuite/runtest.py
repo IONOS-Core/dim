@@ -91,8 +91,8 @@ class PDNSOutputProcess(object):
         if self.needed:
             while True:
                 out = Popen(DIM_MYSQL_COMMAND, shell=True, stdin=PIPE, stdout=PIPE)\
-                      .communicate(input='SELECT COUNT(*) FROM outputupdate')[0]
-                if int(out.split()[1]) == 0:
+                      .communicate(input=b'SELECT COUNT(*) FROM outputupdate')[0]
+                if int(out.split()[1].decode('utf-8')) == 0:
                     break
                 else:
                     os.read(self.proc.stdout.fileno(), 1024)
@@ -142,7 +142,17 @@ def clean_database():
 
 def run_command(line: bytes, cmd_input=None):
     cmd = shlex.split(line[7:].decode('utf-8'))
+    # ndcli commands are not run through a shell, so handle "> file" ourselves
+    redirect = None
+    if '>' in cmd:
+        pos = cmd.index('>')
+        redirect = cmd[pos + 1]
+        cmd = cmd[:pos]
     out = _ndcli(cmd, cmd_input)
+    if redirect is not None:
+        with open(redirect, 'wb') as f:
+            f.write(out)
+        return b''
     return out
 
 
@@ -414,6 +424,8 @@ if __name__ == '__main__':
     host = parsed.hostname
     port = parsed.port
 
+    os.makedirs(os.path.dirname(SRVLOG), exist_ok=True)
+    os.makedirs(OUT_DIR, exist_ok=True)
     logfile = open(SRVLOG, 'wb+')
     server = Popen([VFLASK, 'run', '--port', str(port), '--host', str(host)], stderr=STDOUT, stdout=logfile)
 
@@ -431,7 +443,7 @@ if __name__ == '__main__':
         elif test == '-d':
             run_diff = True
         else:
-            tests.append(test)
+            tests.append(os.path.basename(test))
     if not tests:
         with os.scandir(T_DIR) as it:
             tests = sorted([e.name for e in it if e.is_file()])

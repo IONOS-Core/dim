@@ -1,5 +1,12 @@
 to be released
 ------
+* add ip version to the ipblock uniqueness key so 0.0.0.0/0 and ::/0 can coexist in one layer3domain (schema version 15, see sql/migrate_14_to_15.sql)
+* fix retryable_transaction crashing with AttributeError on OperationalError in Python 3
+* add composite index (output_id, transaction) to outputupdate table to eliminate deadlocks during concurrent output synchronization (schema version 14)
+* add optional zone argument and --force option to manage_dim update-validity for targeted and forced signature renewals
+* backdate DNSSEC signature inception by 1 hour (RFC 6781) and introduce configurable dnssec_validity_skew zone attribute
+* add --verbose and --dry-run options to manage_dim update-validity and improve queue status output
+* fix update-validity not publishing the renewed signature validity of NSEC (non-NSEC3) zones to the outputs, which let their RRSIGs expire
 * added ldap pseudo user sync to manage_dim (introduces is_pseudo column, LDAP_PSEUDO_USER_BASE, LDAP_BIND_DN, and LDAP_BIND_PASSWORD configurations)
 * added automated database schema mismatch verification check on application startup
 * reject attribute names containing colons during deletion to prevent silent failure from incorrect key-value input
