@@ -1,5 +1,6 @@
 to be released
 ------
+* fix `create rr ... from POOL` rejecting an address that is only in use in another layer3domain (ITOUDP-8009)
 * read-only calls ignore `dryrun`, so `ndcli -n` no longer fails with "unexpected keyword argument 'dryrun'" (ITOUDP-6303)
 * zone_set_attrs returns its messages, so the warning for a dnssec_validity_skew below 3600 seconds reaches the client
 * accept `layer3domain` in rr_get_attrs / rr_set_attrs / rr_set_comment for A, AAAA and PTR records (ITOUDP-8041)
